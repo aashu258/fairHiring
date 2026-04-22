@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Hiring Bias Detector Pro</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Charts -->
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+    <!-- html2pdf for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-animation"></div>
+    
+    <div class="container" id="app-container">
+        <!-- Header -->
+        <header class="glass-header">
+            <div class="logo">
+                <i class="fa-solid fa-brain-circuit"></i>
+                <h1>AI Hiring Bias Detector <span>Pro</span></h1>
+            </div>
+            <div class="header-actions">
+                <button id="theme-toggle" class="icon-btn" title="Toggle Light/Dark Mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button id="export-pdf" class="btn btn-secondary">
+                    <i class="fa-solid fa-file-pdf"></i> Export Report
+                </button>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            <!-- Left Column: Input Form -->
+            <section class="glass-card input-section">
+                <h2><i class="fa-solid fa-user-plus"></i> Candidate Details</h2>
+                <form id="analysis-form">
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" required>
+                            <option value="" disabled selected>Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="education">Education</label>
+                        <select id="education" required>
+                            <option value="" disabled selected>Select Education</option>
+                            <option value="Graduate">Graduate</option>
+                            <option value="Non-Graduate">Non-Graduate</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="experience">Experience (Years)</label>
+                        <input type="number" id="experience" min="0" step="0.5" placeholder="e.g. 3" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="score">Test Score (0-100)</label>
+                        <input type="number" id="score" min="0" max="100" placeholder="e.g. 85" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <select id="location" required>
+                            <option value="" disabled selected>Select Location</option>
+                            <option value="Urban">Urban</option>
+                            <option value="Rural">Rural</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="decision">Hiring Decision</label>
+                        <select id="decision" required>
+                            <option value="" disabled selected>Select Decision</option>
+                            <option value="Selected">Selected</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-glow" id="analyze-btn">
+                        <i class="fa-solid fa-bolt"></i> Analyze Decision
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Column: Results Dashboard -->
+            <section class="results-section">
+                
+                <!-- Top row of results: Decision & Bias -->
+                <div class="results-grid">
+                    <!-- Decision Card -->
+                    <div class="glass-card result-card" id="decision-card">
+                        <h3>Decision Status</h3>
+                        <div class="decision-status" id="decision-status-display">
+                            <i class="fa-solid fa-circle-question text-muted"></i>
+                            <span>Awaiting Analysis</span>
+                        </div>
+                        <p class="reasoning-text" id="decision-reason">Fill the form to see if the hiring decision aligns with standard criteria.</p>
+                    </div>
+
+                    <!-- Bias Meter Card -->
+                    <div class="glass-card result-card bias-card">
+                        <h3>Bias Meter</h3>
+                        <div class="gauge-container">
+                            <div class="circular-progress" id="bias-gauge">
+                                <div class="value-container" id="bias-value">0%</div>
+                            </div>
+                        </div>
+                        <p class="bias-level" id="bias-level-text">No data</p>
+                    </div>
+                </div>
+
+                <!-- AI Explanation Card -->
+                <div class="glass-card ai-explanation-card mt-4">
+                    <div class="ai-header">
+                        <h3><i class="fa-solid fa-wand-magic-sparkles"></i> AI Analysis & Explanation</h3>
+                        <div class="loader" id="ai-loader" style="display: none;"></div>
+                    </div>
+                    <div class="ai-content" id="ai-explanation-content">
+                        <p class="text-muted">AI generated insights will appear here after analysis.</p>
+                    </div>
+                </div>
+
+                <!-- Recommendations Card -->
+                <div class="glass-card recommendations-card mt-4">
+                    <h3><i class="fa-solid fa-lightbulb"></i> Recommendations</h3>
+                    <ul class="recommendation-list" id="recommendations-list">
+                        <li class="text-muted">System recommendations for fairness will be displayed here.</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+
+        <!-- Analytics Section -->
+        <section class="analytics-section mt-4">
+            <h2 class="section-title"><i class="fa-solid fa-chart-pie"></i> Real-time Analytics</h2>
+            <div class="charts-grid">
+                <div class="glass-card chart-container">
+                    <div id="decision-chart" style="width: 100%; height: 300px;"></div>
+                </div>
+                <div class="glass-card chart-container">
+                    <div id="bias-chart" style="width: 100%; height: 300px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- History Table Section -->
+        <section class="history-section mt-4 glass-card">
+            <div class="section-header">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Analysis History</h2>
+                <div class="status-indicator" id="sync-status">
+                    <i class="fa-solid fa-cloud"></i> Local Storage
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table id="history-table">
+                    <thead>
+                        <tr>
+                            <th>Gender</th>
+                            <th>Score</th>
+                            <th>Exp.</th>
+                            <th>Location</th>
+                            <th>Decision</th>
+                            <th>Result</th>
+                            <th>Bias %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody">
+                        <tr class="empty-row">
+                            <td colspan="7">No history available yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <footer>
+            <p>AI Hiring Bias Detector Pro &copy; 2026. Built for fairness in recruitment.</p>
+        </footer>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
